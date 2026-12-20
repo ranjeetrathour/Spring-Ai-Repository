@@ -1,22 +1,52 @@
+
 package com.ranjeet.service;
 
+import jakarta.annotation.PostConstruct;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.chat.prompt.PromptTemplate;
+import org.springframework.ai.ollama.OllamaChatModel;
+import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.stereotype.Service;
+
+import java.util.Map;
+import java.util.Objects;
 
 @Service
 public class OllamaService {
 
-    private final ChatClient chatModel;
+    private final ChatClient chatClient;
 
-    public OllamaService(ChatClient.Builder chatModel) {
-        this.chatModel = chatModel.build();
+    public OllamaService(ChatClient.Builder builder) {
+            this.chatClient = builder
+                    .defaultOptions(OllamaChatOptions.builder()
+                            .numPredict(200)
+                            .build())
+                    .build();
+
     }
 
-    /**
-     * Sends a message to Ollama and returns the generated response text.
-     */
     public String ask(String message) {
-        return chatModel.prompt(message).call().content();
-//        return response.getResults().stream().findAny().orElse(null).toString();
+
+        return Objects.requireNonNull(chatClient.prompt()
+                        .system("i'm expert for test example")
+                        .user(message)
+                        .call()
+                        .chatResponse())
+                .getResult()
+                .getOutput()
+                .getText();
     }
+
+    @PostConstruct
+    public String promptTemplateExample(){
+        System.out.println("ghjkhghjkhghjghjhghjghj");
+        var template = PromptTemplate.builder().template("what is {techName} with some example").build();
+        var ans = chatClient.prompt(new Prompt(template.render(Map.of(
+                "techName","Java"
+        )))).call().content();
+        System.out.println(ans);
+        return ans;
+    }
+
 }

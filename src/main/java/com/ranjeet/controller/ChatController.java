@@ -20,6 +20,7 @@ public class ChatController {
 
     @GetMapping("/ask")
     public String ask(@RequestParam String message) {
+        System.out.println("vbnnjkljhhkhhjkhjkhhk");
         return aiService.ask(message);
     }
 }
