@@ -3,6 +3,8 @@ package com.ranjeet.service;
 
 import jakarta.annotation.PostConstruct;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.ollama.OllamaChatModel;
@@ -19,8 +21,9 @@ public class OllamaService {
 
     private final ChatClient chatClient;
 
-    public OllamaService(ChatClient.Builder builder) {
+    public OllamaService(ChatClient.Builder builder, ChatMemory chatMemory) {
             this.chatClient = builder
+                    .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                     .defaultOptions(OllamaChatOptions.builder()
                             .numPredict(200)
                             .build())
