@@ -38,7 +38,7 @@ public class OllamaService {
                 .getText();
     }
 
-    @PostConstruct
+   /* @PostConstruct
     public String promptTemplateExample(){
         System.out.println("ghjkhghjkhghjghjhghjghj");
         var template = PromptTemplate.builder().template("what is {techName} with some example").build();
@@ -47,6 +47,6 @@ public class OllamaService {
         )))).call().content();
         System.out.println(ans);
         return ans;
-    }
+    }*/
 
 }
