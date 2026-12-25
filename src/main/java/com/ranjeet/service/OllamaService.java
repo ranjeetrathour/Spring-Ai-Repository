@@ -7,7 +7,9 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 
 import java.util.Map;
 import java.util.Objects;
@@ -36,6 +38,15 @@ public class OllamaService {
                 .getResult()
                 .getOutput()
                 .getText();
+    }
+
+    public Flux<String> askStream(String message) {
+        return this.chatClient
+                .prompt()
+                .system("i'm expert for test example")
+                .user(message)
+                .stream()
+                .content();
     }
 
    /* @PostConstruct
