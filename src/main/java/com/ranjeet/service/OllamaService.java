@@ -1,28 +1,36 @@
 
 package com.ranjeet.service;
 
-import jakarta.annotation.PostConstruct;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
-import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.chat.prompt.PromptTemplate;
-import org.springframework.ai.ollama.OllamaChatModel;
+import org.springframework.ai.document.Document;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
-import org.springframework.http.ResponseEntity;
+import org.springframework.ai.vectorstore.SearchRequest;
+import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Service
 public class OllamaService {
 
     private final ChatClient chatClient;
+    @Value("classpath:prompts/systemprompts.st")
+    private Resource systemPrompt;
+    @Value("classpath:prompts/userprompts.st")
+    private Resource userPrompt;
 
-    public OllamaService(ChatClient.Builder builder, ChatMemory chatMemory) {
-            this.chatClient = builder
+    private final VectorStore vectorStore;
+
+    public OllamaService(ChatClient.Builder builder, ChatMemory chatMemory, VectorStore vectorStore) {
+        this.vectorStore = vectorStore;
+        this.chatClient = builder
                     .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                     .defaultOptions(OllamaChatOptions.builder()
                             .numPredict(200)
@@ -33,9 +41,17 @@ public class OllamaService {
 
     public String ask(String message) {
 
+        //get data from db
+        List<Document> documents = vectorStore.similaritySearch(SearchRequest.builder()
+                .topK(2).similarityThreshold(0.5).build());
+        String collect = documents.stream().map(Document::getText).collect(Collectors.joining(", "));
+
+
         return Objects.requireNonNull(chatClient.prompt()
-                        .system("i'm expert for test example")
-                        .user(message)
+                        .system(system -> system
+                                .text(this.systemPrompt)
+                                .param("documents", collect))
+                        .user(userQuery->userQuery.text(this.userPrompt).param("query",message))
                         .call()
                         .chatResponse())
                 .getResult()
